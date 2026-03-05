@@ -1,0 +1,101 @@
+============================== COMPLETE ANSIBLE PROJECT EXAMPLE (Using
+All 20 Common Terminologies) ==============================
+
+PROJECT STRUCTURE
+
+ansible-project/ │ ├── inventory.ini ├── site.yml ├──
+group_vars/webservers.yml ├── roles/nginx/tasks/main.yml ├──
+roles/nginx/handlers/main.yml ├── roles/nginx/templates/nginx.conf.j2
+├── roles/nginx/vars/main.yml └── secrets.yml (encrypted with vault)
+
+============================================================ 1.
+inventory.ini
+============================================================
+[webservers] web01 ansible_host=192.168.1.10 web02
+ansible_host=192.168.1.11
+
+[webservers:vars] ansible_user=devops
+ansible_ssh_private_key_file=~/.ssh/id_rsa
+
+============================================================ 2.
+group_vars/webservers.yml
+============================================================ http_port:
+80 server_name: myapp.local packages: - nginx - curl
+
+============================================================ 3.
+secrets.yml (Use Ansible Vault to encrypt)
+============================================================
+db_password: SuperSecret123
+
+Encrypt with: ansible-vault encrypt secrets.yml
+
+Run with: ansible-playbook site.yml –ask-vault-pass
+
+============================================================ 4. site.yml
+(Main Playbook)
+============================================================ — - name:
+Deploy Web Application hosts: webservers become: yes gather_facts: yes
+vars_files: - secrets.yml
+
+roles: - nginx
+
+tasks: - name: Debug OS family (Using Facts) debug: msg: “OS is {{
+ansible_os_family }}” tags: debug
+
+    - name: Install additional packages (Loop)
+      apt:
+        name: "{{ item }}"
+        state: present
+      loop: "{{ packages }}"
+      when: ansible_os_family == "Debian"
+      tags: install
+
+============================================================ 5.
+roles/nginx/vars/main.yml
+============================================================ nginx_user:
+www-data
+
+============================================================ 6.
+roles/nginx/tasks/main.yml
+============================================================ — - name:
+Ensure nginx is installed apt: name: nginx state: present notify:
+Restart nginx
+
+-   name: Deploy nginx configuration from template template: src:
+    nginx.conf.j2 dest: /etc/nginx/nginx.conf notify: Restart nginx
+
+-   name: Ensure nginx service is running service: name: nginx state:
+    started enabled: yes
+
+============================================================ 7.
+roles/nginx/handlers/main.yml
+============================================================ — - name:
+Restart nginx service: name: nginx state: restarted
+
+============================================================ 8.
+roles/nginx/templates/nginx.conf.j2
+============================================================ server {
+listen {{ http_port }}; server_name {{ server_name }};
+
+    location / {
+        return 200 "Server deployed via Ansible!";
+    }
+
+}
+
+============================================================ 9. Ad-Hoc
+Command Example
+============================================================ ansible
+webservers -m ping
+
+============================================================
+TERMINOLOGIES COVERED
+============================================================ 1. Control
+Node 2. Managed Nodes 3. Inventory 4. Playbook 5. Play 6. Task 7. Module
+8. Idempotency 9. Role 10. Variables 11. Handlers 12. Become 13. Facts
+14. Templates 15. Tags 16. Vault 17. Ad-hoc Command 18. Conditionals 19.
+Loop 20. Connection Plugin
+
+============================================================ END OF
+COMPLETE ANSIBLE PROJECT EXAMPLE
+============================================================

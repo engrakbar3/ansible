@@ -1,0 +1,16 @@
+# this is a sample ansible-playbook.yml file running on linux
+
+---    # shows this is a yml file
+- name: Install and start nginx    # name of the tasks you want to perform
+  hosts: all                       # on which servers it will run, define here
+  become: root						# which permission have user, admin, root, etc
+  
+  tasks:                        # define tasks, identation should same
+  - name: install nginx          # name first task
+	apt:                          # ansible internal module used to install
+	 name: nginx                 # name of the service u want to install
+	 state: present               # used to install
+  - name_: Strat nginx           # 2nd task name
+    service:                     # ansible internal module, used to start ervice on linux
+		name: nginx
+		state: started           # used to start the server
